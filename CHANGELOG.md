@@ -1,3 +1,7 @@
+
+## 1.0.1（2026-12-08）
+
+- install.sh 修复：安装时同步拷贝 version.json，update.mjs 能读到本地版本号。
 # Changelog
 
 ## 1.0.0（2026-12-08）

@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
-  "publishedAt": "2026-12-08T22:36:00+0800",
-  "notes": "首个版本：登录改系统 Edge CDP（绕开 agent-browser SAC 拦截）+ 版本化 + 自动更新",
-  "download": "https://github.com/cnshenyi/vevor-agent-skills/releases/download/v1.0.0/vevor-agent-skills-1.0.0.tar.gz",
-  "sha256": "66adfe34620925b472912d362e6862aa568867c7070f7b02534c6b013d8e4dd0"
+  "version": "1.0.1",
+  "publishedAt": "2026-12-08T22:41:46+0800",
+  "notes": "install.sh 修复：拷贝 version.json 供自动更新读取",
+  "download": "https://github.com/cnshenyi/vevor-agent-skills/releases/download/v1.0.1/vevor-agent-skills-1.0.1.tar.gz",
+  "sha256": "ee77eb6d0b3b09c5fdffe1e569d2e4b4d8f4db43bd58d22122fb537621f48f2a"
 }
