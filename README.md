@@ -1,0 +1,115 @@
+# VEVOR Agent Skills
+
+五个可直接安装的 Agent Skill，复用 vevor-studio 的统一动作层，不需要同事另写 API、Graph、爬虫或数据库代码。
+
+- `vevor-ads`：Meta 投手完整工作台（钉钉扫码会话）：单/多 SKU batch-v2 发布、广告结构、预算调整、暂停/恢复、实时与订单归因统计、素材补片/推送/审核、审核异常和同步诊断。
+- `vevor-marketing-image`：营销图3.0 草稿、提交、版式、折扣码、批次状态与 zip 下载。
+- `vevor-obs`：PDP、库存、折扣码、专题、订单、运费、OBS API/SOA。
+- `vevor-sem`：爆品、销售、流量、社交广告、sem_dw/QuickBI/Semrush 情报。
+- `vevor-product-scraper`：官网链接或 SKU 一键获取标题、变体、价格、主图、卖点、库存和分类。
+
+## 安装
+
+需要 macOS/Linux（Windows 可用 WSL）、Bash 和 Node.js 20+（推荐 22）。解压后执行：
+
+```bash
+cd vevor-agent-skills
+./install.sh
+```
+
+默认安装到 `~/.agents/skills`，会替换这五个 Skill 和 shared 的旧版本，不影响其他 Skill。也可指定其他目录：
+
+```bash
+./install.sh /path/to/skills
+```
+
+## 认证
+
+向 vevor-studio 管理员申请只读智能体 key（对应服务端 `AGENT_API_KEY`），通过安全渠道分发；不要把管理员 JWT 作为团队公共凭据。
+
+首次运行 `./install.sh` 时会自动询问 Agent key，粘贴一次即可完成安装和配置，输入不会回显；同事不需要执行其他配置命令。
+
+凭据保存为 `${XDG_CONFIG_HOME:-~/.config}/vevor-agent-skills/credentials.env`，文件权限为 600，所有 Skill 自动加载；升级安装不会删除该文件。也可用 `VEVOR_AGENT_SKILLS_CONFIG` 指定其他凭据文件。
+
+仍可只用环境变量，不写文件：
+
+```bash
+export VEVOR_AGENT_API_KEY='<只读智能体 key>'
+# 只有确需管理员写操作时追加：
+export VEVOR_STUDIO_ADMIN_JWT='<管理员 JWT>'
+# 可选，默认 https://vevor.nextai.pub
+export VEVOR_STUDIO_URL='https://vevor.nextai.pub'
+```
+
+智能体 key 只允许 mode: read。写操作必须管理员 JWT，并在执行时传 `confirm=true`，不接受绕过。
+
+## 使用
+
+以下命令默认在技能安装根目录执行：
+
+```bash
+cd ~/.agents/skills
+
+# 查动作目录（实时事实源）
+node shared/run.mjs list ads
+node shared/run.mjs list marketing
+node shared/run.mjs list obs
+node shared/run.mjs list sem
+
+# 官网商品抓取：标题、变体、价格、主图、卖点、库存、分类
+node vevor-product-scraper/scripts/scrape.mjs --url 'https://www.vevor.com/...-p_010553713955'
+node vevor-product-scraper/scripts/scrape.mjs --sku 'WSDDSYJGJJCXI0U1ZV1' --site US
+
+# 账户查询
+node shared/run.mjs run ads.account_lookup '{"name":"GIMC-Vevor-US-03"}'
+
+# 投手发布广告：首次或会话过期时钉钉扫码，之后全程正式API，不操作页面
+node vevor-ads/scripts/login.mjs
+node vevor-ads/scripts/login.mjs status
+node vevor-ads/scripts/launch.mjs accounts
+node vevor-ads/scripts/launch.mjs prepare --account 'GIMC-Vevor-US-03' --sku 'SKU1,SKU2' --kind video --mode ABO --budget 40 --perSku 6 --wait
+node vevor-ads/scripts/launch.mjs brief --batch <批次ID>
+# 核对命名、素材、预算和 ACTIVE/PAUSED，明确确认后才执行：
+node vevor-ads/scripts/launch.mjs confirm --batch <批次ID> --yes
+node vevor-ads/scripts/launch.mjs status --batch <批次ID>
+# --budget 是每 SKU 每日总预算；ABO 自动按素材数折算，brief/status 同时核对请求额和实际额。
+# 预算修正只有返回 verification.ok=true 才算完成；镜像未同步或读回不符会明确报未完成。
+
+# 广告结构、预算、暂停/恢复、统计和素材
+node vevor-ads/scripts/ads.mjs structure --account 'GIMC-Vevor-US-03' --status ACTIVE
+node vevor-ads/scripts/ads.mjs budget --account 'GIMC-Vevor-US-03' --level campaign --id <Meta-ID> --usd 50 --yes
+node vevor-ads/scripts/ads.mjs pause --account 'GIMC-Vevor-US-03' --level ad --id <Meta-ID> --yes
+node vevor-ads/scripts/ads.mjs realtime --account 'GIMC-Vevor-US-03' --topN 5
+node vevor-ads/scripts/ads.mjs orders --account 'GIMC-Vevor-US-03' --date 2026-11-30
+node vevor-ads/scripts/ads.mjs creative-board --accountId 15 --from 2026-11-01 --to 2026-11-30 --assetType video
+
+# 爆品趋势
+node shared/run.mjs run sem.hot_goods '{"limit":3}'
+
+# 运费
+node shared/run.mjs run obs.freight '{"country":"US","zipcode":"90001"}'
+
+# 营销图草稿（不直接收费生成）
+node shared/run.mjs run marketing.generate_draft '{"sku":"WSDDSYJGJJCXI0U1ZV1","site":"US","presets":["meta_feed"],"copies":2,"wantHero":true}'
+
+# 管理员写操作示例（请先读动作参数与风险，再显式确认）
+node shared/run.mjs run <action-id> '<params>' --confirm
+```
+
+每个 Skill 的 `references/` 都有常用动作与参数说明；完整能力以 `/api/ops-actions` 实时目录为准。
+
+## 验收
+
+- `test/client.test.mjs`：认证、请求形状、confirm、二进制下载和错误处理。
+- `test/ads-launch.test.mjs`：多 SKU batch-v2、命名/状态一致性、双预检、发布与防重。
+- `test/ads-operations.test.mjs`：结构、预算、暂停/恢复、统计、素材、审核和同步。
+- `test/static.test.mjs`：frontmatter、引用、安装文件完整及 CLI 语法。
+- `test/product-scraper.test.mjs`：链接/SKU 两种抓取流程、变体去重、站点过滤和字段结构化。
+- `test/live-smoke.mjs`：真实只读烟测，覆盖四个基础动作及完整官网商品抓取流程。
+- `evals/evals.json`：真实任务样例与期望结果。
+
+```bash
+node --test test/*.test.mjs
+# 配置 VEVOR_AGENT_API_KEY 后执行，不会调用写动作：
+node test/live-smoke.mjs
+```
