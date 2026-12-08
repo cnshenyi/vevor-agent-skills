@@ -8,6 +8,7 @@ for name in shared vevor-ads vevor-marketing-image vevor-obs vevor-sem vevor-pro
   rm -rf "${TARGET:?}/$name"
   cp -R "$ROOT/$name" "$TARGET/$name"
 done
+cp "$ROOT/version.json" "$TARGET/version.json" 2>/dev/null || true
 printf 'Installed VEVOR skills to %s\n' "$TARGET"
 CONFIG_FILE="${VEVOR_AGENT_SKILLS_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/vevor-agent-skills/credentials.env}"
 if [ -z "${VEVOR_AGENT_API_KEY:-}" ] && [ ! -f "$CONFIG_FILE" ]; then
