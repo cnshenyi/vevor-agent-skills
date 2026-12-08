@@ -1,7 +1,7 @@
 {
-  "version": "1.0.1",
-  "publishedAt": "2026-12-08T22:41:46+0800",
-  "notes": "install.sh 修复：拷贝 version.json 供自动更新读取",
-  "download": "https://github.com/cnshenyi/vevor-agent-skills/releases/download/v1.0.1/vevor-agent-skills-1.0.1.tar.gz",
-  "sha256": "ee77eb6d0b3b09c5fdffe1e569d2e4b4d8f4db43bd58d22122fb537621f48f2a"
+  "version": "1.0.2",
+  "publishedAt": "2026-12-08T23:32:41+0800",
+  "notes": "update.mjs 内网镜像优先 + release.sh 自动镜像 + Windows 一键更新脚本",
+  "download": "https://github.com/cnshenyi/vevor-agent-skills/releases/download/v1.0.2/vevor-agent-skills-1.0.2.tar.gz",
+  "sha256": "4c842eb6e2fb74daa505b582f66bcbc2ff4c35b05db4e25e8b83ecf2c13fbaba"
 }
