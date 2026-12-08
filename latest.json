@@ -1,7 +1,7 @@
 {
-  "version": "1.0.2",
-  "publishedAt": "2026-12-08T23:32:41+0800",
-  "notes": "update.mjs 内网镜像优先 + release.sh 自动镜像 + Windows 一键更新脚本",
-  "download": "https://github.com/cnshenyi/vevor-agent-skills/releases/download/v1.0.2/vevor-agent-skills-1.0.2.tar.gz",
-  "sha256": "4c842eb6e2fb74daa505b582f66bcbc2ff4c35b05db4e25e8b83ecf2c13fbaba"
+  "version": "1.0.3",
+  "publishedAt": "2026-12-08T23:37:14+0800",
+  "notes": "401 自动触发扫码登录：调用 skill 时会话过期自动弹出浏览器扫码",
+  "download": "https://github.com/cnshenyi/vevor-agent-skills/releases/download/v1.0.3/vevor-agent-skills-1.0.3.tar.gz",
+  "sha256": "135af2730c53fb39d29309080feaccb7183f5e85ba75ba67a87140f52c45471c"
 }
