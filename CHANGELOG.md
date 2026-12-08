@@ -1,4 +1,10 @@
 
+## 1.0.2（2026-12-08）
+
+- update.mjs 支持公司内网镜像（vevor.nextai.pub）优先、GitHub 兜底，运营网络访问 GitHub 不稳也能自动更新。
+- release.sh 自动把新版本镜像到 vevor.nextai.pub/skills。
+- 新增「更新技能.bat」一键更新脚本（Windows 双击即用）。
+
 ## 1.0.1（2026-12-08）
 
 - install.sh 修复：安装时同步拷贝 version.json，update.mjs 能读到本地版本号。

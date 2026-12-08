@@ -55,3 +55,24 @@ if command -v gh >/dev/null 2>&1; then
 else
   echo "⚠️ 未安装 gh CLI，跳过 GitHub Release 上传（手动上传 $DIST/$TARBALL）"
 fi
+
+# 镜像到 vevor.nextai.pub（公司内网入口，运营网络访问 GitHub 不稳时的兜底）
+if ssh -o ConnectTimeout=15 nextai-tencent 'true' 2>/dev/null; then
+  ssh nextai-tencent 'mkdir -p /opt/vevor-studio-shared/skills'
+  scp -q "$DIST/$TARBALL" nextai-tencent:/opt/vevor-studio-shared/skills/
+  # 生成镜像 latest.json（download 指向 vevor.nextai.pub）并上传
+  cat > "$DIST/mirror-latest.json" <<EOF
+{
+  "version": "$VERSION",
+  "publishedAt": "$(date '+%Y-%m-%dT%H:%M:%S%z')",
+  "notes": "$NOTES",
+  "download": "https://vevor.nextai.pub/skills/$TARBALL",
+  "sha256": "$SHA256"
+}
+EOF
+  scp -q "$DIST/mirror-latest.json" nextai-tencent:/opt/vevor-studio-shared/skills/latest.json
+  ssh nextai-tencent "cd /opt/vevor-studio-shared/skills && ln -sf $TARBALL latest.tar.gz"
+  echo "✅ 已镜像到 vevor.nextai.pub/skills（latest.json + latest.tar.gz）"
+else
+  echo "⚠️ 无法连服务器，跳过镜像（GitHub 仍可用）"
+fi

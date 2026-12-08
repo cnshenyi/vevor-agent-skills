@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url'
 
 const REPO = 'cnshenyi/vevor-agent-skills'
 const RAW = `https://raw.githubusercontent.com/${REPO}/main`
+// 公司内网入口镜像优先（运营网络访问 GitHub 不稳）；失败再回退 GitHub
+const MIRROR = 'https://vevor.nextai.pub/skills'
 // 安装根目录 = shared/ 的上一级（skills 包根，含 version.json）
 const INSTALL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SKILL_DIRS = ['shared', 'vevor-ads', 'vevor-marketing-image', 'vevor-obs', 'vevor-sem', 'vevor-product-scraper']
@@ -38,9 +40,14 @@ function sha256(buf) {
 }
 
 async function fetchLatest() {
-  const res = await fetch(`${RAW}/latest.json`, { redirect: 'follow' })
-  if (!res.ok) throw new Error(`获取版本信息失败 HTTP ${res.status}`)
-  return res.json()
+  // 先走公司内网入口镜像，再回退 GitHub raw（外网环境）
+  for (const base of [MIRROR, RAW]) {
+    try {
+      const res = await fetch(`${base}/latest.json`, { redirect: 'follow' })
+      if (res.ok) return res.json()
+    } catch { /* 换下一个源 */ }
+  }
+  throw new Error('获取版本信息失败（镜像与 GitHub 均不可达）')
 }
 
 async function downloadBuf(url) {
