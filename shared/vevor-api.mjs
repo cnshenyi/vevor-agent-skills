@@ -25,12 +25,29 @@ function loadCredentials() {
 function env(name) { loadCredentials(); return String(process.env[name] || '').trim() }
 export function studioBase() { return (env('VEVOR_STUDIO_URL') || DEFAULT_BASE).replace(/\/+$/, '') }
 
-async function request(path, { method = 'GET', body, admin = false, user = false } = {}) {
+// 投手会话（user:true）过期/缺失时自动触发扫码登录，扫完重试一次。避免循环只重试一次。
+let loginInFlight = null
+async function ensureUserLogin() {
+  if (loginInFlight) return loginInFlight
+  loginInFlight = (async () => {
+    console.log('投手 Studio 会话已过期/缺失，正在打开浏览器扫码登录……')
+    // 懒加载避免 shared ↔ vevor-ads 的模块循环依赖（运行时才 import）
+    const { loginWithBrowser } = await import('../vevor-ads/scripts/login.mjs')
+    await loginWithBrowser()
+  })().finally(() => { loginInFlight = null })
+  return loginInFlight
+}
+
+async function request(path, { method = 'GET', body, admin = false, user = false, _retriedLogin = false } = {}) {
   const agentKey = env('VEVOR_AGENT_API_KEY')
   const adminJwt = env('VEVOR_STUDIO_ADMIN_JWT')
   const userJwt = user ? env('VEVOR_STUDIO_USER_JWT') : ''
   const token = user ? userJwt : (admin ? adminJwt : (adminJwt || agentKey))
   if (!token) {
+    if (user && !_retriedLogin) {
+      await ensureUserLogin()
+      return request(path, { method, body, admin, user, _retriedLogin: true })
+    }
     throw new Error(user
       ? '未检测到投手 Studio 会话。请先执行 node vevor-ads/scripts/login.mjs 完成钉钉扫码登录。'
       : admin
@@ -52,6 +69,10 @@ async function request(path, { method = 'GET', body, admin = false, user = false
   let data = null
   try { data = text ? JSON.parse(text) : null } catch { data = text }
   if (!response.ok) {
+    if (user && response.status === 401 && !_retriedLogin) {
+      await ensureUserLogin()
+      return request(path, { method, body, admin, user, _retriedLogin: true })
+    }
     const detail = data && typeof data === 'object' ? JSON.stringify(data) : String(data || response.status)
     const error = new Error(`VEVOR Studio ${response.status}: ${detail}`)
     error.status = response.status
