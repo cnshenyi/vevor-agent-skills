@@ -23,8 +23,8 @@ tar -czf "$DIST/$TARBALL" \
 
 SHA256="$(shasum -a 256 "$DIST/$TARBALL" | awk '{print $1}')"
 
-# 写 latest.json（客户端 update.mjs 读取的唯一真源）
-cat > "$DIST/latest.json" <<EOF
+# 写 latest.json 到仓库根（提交后 raw.githubusercontent.com 可读）
+cat > "$ROOT/latest.json" <<EOF
 {
   "version": "$VERSION",
   "publishedAt": "$(date '+%Y-%m-%dT%H:%M:%S%z')",
@@ -37,15 +37,14 @@ EOF
 echo "打包完成：$DIST/$TARBALL"
 echo "SHA256：$SHA256"
 
-# 提交并推送 version.json / CHANGELOG.md / latest.json（供 raw.githubusercontent.com 读取）
-git -C "$ROOT" add version.json CHANGELOG.md latest.json 2>/dev/null || true
-if [ -f "$DIST/latest.json" ]; then cp "$DIST/latest.json" "$ROOT/latest.json"; fi
-git -C "$ROOT" add "$ROOT/latest.json" 2>/dev/null || true
-if git -C "$ROOT" diff --cached --quiet; then
+# 提交并推送（version.json / CHANGELOG.md / latest.json 都要进 main）
+cd "$ROOT"
+git add version.json CHANGELOG.md latest.json
+if git diff --cached --quiet; then
   echo "（无未提交变更，跳过 commit）"
 else
-  git -C "$ROOT" commit -m "release: v$VERSION"
-  git -C "$ROOT" push origin main
+  git commit -m "release: v$VERSION"
+  git push origin main
 fi
 
 # 发 GitHub Release（需 gh 认证）
