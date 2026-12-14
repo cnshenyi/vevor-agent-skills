@@ -11,7 +11,7 @@ description: VEVOR Meta 与 AppLovin/AXON 广告完整投手工作台。用户�
 
 - 发布和调整：使用投手本人 `VEVOR_STUDIO_USER_JWT`，账户归属由服务端强制校验。
 - Meta 只读分析可用 `VEVOR_AGENT_API_KEY`，只允许 `mode: read`；AppLovin 命令使用本人 Studio 会话和模块授权。
-- 不使用共享管理员 JWT，不直接调用 Meta Graph 或 AXON API，不修改数据库。AppLovin 同步和渠道写还要求本人具备服务端 admin 权限；403 时停止并找管理员，不能换令牌绕过。
+- 不使用共享管理员 JWT，不直接调用 Meta Graph 或 AXON API，不修改数据库。AppLovin 同步和渠道写要求本人是目标 AXON 账户的 owner/supervisor 或 admin，不要求全局 admin；403 时停止并检查模块授权与账户归属，不能换令牌绕过。
 - 凭据文件：`${XDG_CONFIG_HOME:-~/.config}/vevor-agent-skills/credentials.env`（600），跨 Codex 会话复用。
 
 ```bash
@@ -156,7 +156,7 @@ node vevor-ads/scripts/applovin.mjs unknown
 
 - AXON 没有 adset，也不沿用 Meta 的 CBO/ABO 命令；`--account` 优先取 `accounts` 返回的本地 id。
 - 顺序为 `launch-status → templates/materials → prepare → draft/preview → approve → publish → job`。开投永远是独立预览和独立作业，不能把“已建 PAUSED 树”写成“已开投”。
-- dry-run/live 只由服务端开关决定。写命令的 `--yes` 不替代 admin、能力位、额度或写闸门；403/404 均不得换路径绕过。
+- dry-run/live 只由服务端开关决定。写命令的 `--yes` 不替代模块授权、账户归属、能力位、额度或写闸门；403/404 均不得换路径绕过。
 - 已发出但结果未知的请求只能读回并 `reconcile`，不得重新 publish；AXON 建出的对象没有 DELETE 收尾。
 - 报表保留自报口径、ROAS 窗口和 `is_final`，不与 Meta 或数仓订单归因混用。
 

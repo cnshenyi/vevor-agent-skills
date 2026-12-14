@@ -41,7 +41,7 @@ export VEVOR_STUDIO_ADMIN_JWT='<管理员 JWT>'
 export VEVOR_STUDIO_URL='https://vevor.nextai.pub'
 ```
 
-智能体 key 只允许 mode: read。Meta 投手命令使用本人钉钉会话并以 `--yes` 确认；通用 ops-actions 管理员写仍需管理员 JWT + `confirm=true`。AppLovin 命令使用本人 Studio 会话与模块授权，其同步和渠道写还要求本人具备服务端 admin 权限，不接受共享令牌或换路径绕过。
+智能体 key 只允许 mode: read。Meta 投手命令使用本人钉钉会话并以 `--yes` 确认；通用 ops-actions 管理员写仍需管理员 JWT + `confirm=true`。AppLovin 命令使用本人 Studio 会话与模块授权，同步和渠道写要求本人是目标账户 owner/supervisor 或 admin，不要求全局 admin，不接受共享令牌或换路径绕过。
 
 ## 使用
 

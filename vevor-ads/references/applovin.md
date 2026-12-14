@@ -5,10 +5,10 @@
 ## 1. 身份、账户与对象模型
 
 - 使用投手本人 `VEVOR_STUDIO_USER_JWT`；会话失效时按 `login.mjs` 的既有规则重新扫码。
-- 读取要求本人拥有 `applovin-ads` 模块权限。同步和渠道写操作还要求服务端 admin 权限；普通投手收到 403 时停止并找管理员，不换用共享管理员令牌。
+- 读取要求本人拥有 `applovin-ads` 模块权限。同步和渠道写要求本人是目标账户的 owner/supervisor 或 admin；普通投手不需要全局 admin。403 时停止并检查模块授权与账户归属，不换用共享管理员令牌。
 - `--account` 接受 `accounts` 返回的本地 `account.id`、完整账户名或唯一名称片段。建单和写操作最终都解析成明确的本地 id；渠道 `external_id` 不是本地主键。
 - AXON 是 `campaign → creative_set → asset` 的两层投放树加共享素材池，没有 Meta 的 adset，也没有本 Skill 的 CBO/ABO 预算修改命令。定向在 campaign，creative_set 可挂到多个 campaign。
-- 所有写命令都要求 `--yes`。`--yes` 只是操作者确认，不会替代服务端 admin、能力位、额度、dry-run/live 或幂等闸门。
+- 所有写命令都要求 `--yes`。`--yes` 只是操作者确认，不会替代模块授权、目标账户归属、能力位、额度、dry-run/live 或幂等闸门。
 
 ## 2. 账户、结构、素材与同步
 
@@ -31,7 +31,7 @@ node vevor-ads/scripts/applovin.mjs budget
 node vevor-ads/scripts/applovin.mjs budget-errors --account 1 --limit 50
 node vevor-ads/scripts/applovin.mjs sync-runs --account 1 --limit 50
 
-# 管理员触发同步；只入队，不代表数据已经刷新
+# 归属投手/主管或 admin 触发同步；只入队，不代表数据已经刷新
 node vevor-ads/scripts/applovin.mjs sync --account 1 --targets structure,facts --yes
 ```
 
