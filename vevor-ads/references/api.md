@@ -54,3 +54,7 @@
 - `asset-creatives --assetId <id>`：素材被哪些 Meta 创意使用。
 
 所有写命令都必须 `--yes`。失败先看原任务与原批次，不盲目重试。
+
+## AppLovin / AXON
+
+使用独立入口 `vevor-ads/scripts/applovin.mjs`，不要把 AXON 数字 ID 传给上述 Meta 命令。账户、结构、素材、报表、同步、建单、发布、开投暂停、批量素材组和 unknown 对账见 [applovin.md](applovin.md)。

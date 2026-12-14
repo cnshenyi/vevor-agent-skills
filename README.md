@@ -2,7 +2,7 @@
 
 五个可直接安装的 Agent Skill，复用 vevor-studio 的统一动作层，不需要同事另写 API、Graph、爬虫或数据库代码。
 
-- `vevor-ads`：Meta 投手完整工作台（钉钉扫码会话）：单/多 SKU batch-v2 发布、广告结构、预算调整、暂停/恢复、实时与订单归因统计、素材补片/推送/审核、审核异常和同步诊断。
+- `vevor-ads`：Meta + AppLovin/AXON 投手完整工作台（钉钉扫码会话）：Meta batch-v2 发布、预算、暂停恢复、订单归因和素材链；AXON 账户/结构/素材/报表、同步、建单发布、独立开投暂停、批量素材组和 unknown 对账。
 - `vevor-marketing-image`：营销图3.0 草稿、提交、版式、折扣码、批次状态与 zip 下载。
 - `vevor-obs`：PDP、库存、折扣码、专题、订单、运费、OBS API/SOA。
 - `vevor-sem`：爆品、销售、流量、社交广告、sem_dw/QuickBI/Semrush 情报。
@@ -41,7 +41,7 @@ export VEVOR_STUDIO_ADMIN_JWT='<管理员 JWT>'
 export VEVOR_STUDIO_URL='https://vevor.nextai.pub'
 ```
 
-智能体 key 只允许 mode: read。写操作必须管理员 JWT，并在执行时传 `confirm=true`，不接受绕过。
+智能体 key 只允许 mode: read。Meta 投手命令使用本人钉钉会话并以 `--yes` 确认；通用 ops-actions 管理员写仍需管理员 JWT + `confirm=true`。AppLovin 命令使用本人 Studio 会话与模块授权，其同步和渠道写还要求本人具备服务端 admin 权限，不接受共享令牌或换路径绕过。
 
 ## 使用
 
@@ -83,6 +83,16 @@ node vevor-ads/scripts/ads.mjs realtime --account 'GIMC-Vevor-US-03' --topN 5
 node vevor-ads/scripts/ads.mjs orders --account 'GIMC-Vevor-US-03' --date 2026-11-30
 node vevor-ads/scripts/ads.mjs creative-board --accountId 15 --from 2026-11-01 --to 2026-11-30 --assetType video
 
+# AppLovin / AXON：独立入口，不把 AXON ID 传给 Meta 命令
+node vevor-ads/scripts/applovin.mjs accounts
+node vevor-ads/scripts/applovin.mjs campaigns --account <AXON本地账户ID> --status LIVE
+node vevor-ads/scripts/applovin.mjs summary --account <AXON本地账户ID> --window 7d
+node vevor-ads/scripts/applovin.mjs prepare --input ./plan.json
+node vevor-ads/scripts/applovin.mjs preview --draft <草稿ID> --stage build
+node vevor-ads/scripts/applovin.mjs publish --draft <草稿ID> --yes
+node vevor-ads/scripts/applovin.mjs job --id <作业ID>
+# 开投永远单独审批；完整 plan 示例、暂停、批量操作和对账见 vevor-ads/references/applovin.md。
+
 # 爆品趋势
 node shared/run.mjs run sem.hot_goods '{"limit":3}'
 
@@ -100,16 +110,13 @@ node shared/run.mjs run <action-id> '<params>' --confirm
 
 ## 验收
 
-- `test/client.test.mjs`：认证、请求形状、confirm、二进制下载和错误处理。
-- `test/ads-launch.test.mjs`：多 SKU batch-v2、命名/状态一致性、双预检、发布与防重。
-- `test/ads-operations.test.mjs`：结构、预算、暂停/恢复、统计、素材、审核和同步。
-- `test/static.test.mjs`：frontmatter、引用、安装文件完整及 CLI 语法。
-- `test/product-scraper.test.mjs`：链接/SKU 两种抓取流程、变体去重、站点过滤和字段结构化。
-- `test/live-smoke.mjs`：真实只读烟测，覆盖四个基础动作及完整官网商品抓取流程。
-- `evals/evals.json`：真实任务样例与期望结果。
-
 ```bash
-node --test test/*.test.mjs
-# 配置 VEVOR_AGENT_API_KEY 后执行，不会调用写动作：
-node test/live-smoke.mjs
+# 全部 CLI 做 Node 语法检查
+for file in shared/*.mjs vevor-*/scripts/*.mjs; do node --check "$file"; done
+
+# 本人会话有效时做真实只读烟测；不得用发布/开投命令做烟测
+node vevor-ads/scripts/applovin.mjs accounts
+node vevor-ads/scripts/applovin.mjs campaigns --account <AXON本地账户ID> --limit 1
 ```
+
+`prepare`、预览和发布链路使用 mock 请求核对接口形状；真实渠道写必须另行明确授权。`release.sh` 负责整包打包、SHA256、GitHub Release 与内网镜像。

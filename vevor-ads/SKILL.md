@@ -1,17 +1,17 @@
 ---
 name: vevor-ads
-description: VEVOR Meta 广告完整投手工作台。用户要求发布/批量上新、查账户和广告结构、改预算、暂停或恢复广告、查实时与订单归因数据、补片/推素材/审素材、同步与排查发布失败时，必须使用本 Skill。投手用本人钉钉会话走 vevor-studio 正式 API，不操作网页、不用管理员 JWT、不直接写 Graph 或数据库。
+description: VEVOR Meta 与 AppLovin/AXON 广告完整投手工作台。用户要求 Meta 发布/批量上新、查结构、改预算、暂停恢复、订单归因、补片审片，或 AppLovin/AXON 查账户/结构/素材/报表、同步、建单、发布、开投暂停、批量素材组操作与 unknown 对账时，必须使用本 Skill。全程走 vevor-studio 正式 API，不直接写渠道或数据库。
 ---
 
-# VEVOR Meta 广告投手工作台
+# VEVOR 广告投手工作台（Meta / AppLovin AXON）
 
-投手直接用自然语言提出任务，例如「在 US-05 用这两个 SKU 发 CBO/$30」「暂停广告 120...」「查 wsy 近 7 天订单 ROAS」「给这个 SKU 补 6 条素材」。本 Skill 负责选择下面的正式命令并解释结果。
+投手直接用自然语言提出任务，例如「在 US-05 用这两个 SKU 发 CBO/$30」「暂停广告 120...」「查 wsy 近 7 天订单 ROAS」「给这个 SKU 补 6 条素材」「查 AXON 昨天各 SKU 花费」「预览这批 AXON 建单」。本 Skill 负责选择下面的正式命令并解释结果。
 
 ## 身份与会话
 
 - 发布和调整：使用投手本人 `VEVOR_STUDIO_USER_JWT`，账户归属由服务端强制校验。
-- 只读分析：可用 `VEVOR_AGENT_API_KEY`，只允许 `mode: read`。
-- 不使用管理员 JWT，不直接调用 Meta Graph，不修改数据库。
+- Meta 只读分析可用 `VEVOR_AGENT_API_KEY`，只允许 `mode: read`；AppLovin 命令使用本人 Studio 会话和模块授权。
+- 不使用共享管理员 JWT，不直接调用 Meta Graph 或 AXON API，不修改数据库。AppLovin 同步和渠道写还要求本人具备服务端 admin 权限；403 时停止并找管理员，不能换令牌绕过。
 - 凭据文件：`${XDG_CONFIG_HOME:-~/.config}/vevor-agent-skills/credentials.env`（600），跨 Codex 会话复用。
 
 ```bash
@@ -127,3 +127,37 @@ node vevor-ads/scripts/ads.mjs sync --account 'GIMC-Vevor-US-05' --resources str
 同步只是入队，不代表最新数据已就绪；随后仍需复查镜像时间和指标。
 
 参数详见 [references/api.md](references/api.md)。
+
+## 七、AppLovin / AXON：使用独立入口
+
+```bash
+# 账户、结构、素材与渠道自报表现
+node vevor-ads/scripts/applovin.mjs accounts
+node vevor-ads/scripts/applovin.mjs campaigns --account 1 --status LIVE
+node vevor-ads/scripts/applovin.mjs summary --account 1 --from 2026-12-01 --to 2026-12-14 --window 7d
+node vevor-ads/scripts/applovin.mjs performance --account 1 --group-by sku
+
+# 建单预览与发布
+node vevor-ads/scripts/applovin.mjs launch-status --account 1
+node vevor-ads/scripts/applovin.mjs templates --account 1
+node vevor-ads/scripts/applovin.mjs materials --skus 'SKU1,SKU2'
+node vevor-ads/scripts/applovin.mjs prepare --input ./plan.json
+node vevor-ads/scripts/applovin.mjs preview --draft 301 --stage build
+node vevor-ads/scripts/applovin.mjs approve --draft 301 --hash '<draftHash>' --yes
+node vevor-ads/scripts/applovin.mjs publish --draft 301 --yes
+node vevor-ads/scripts/applovin.mjs job --id 901
+
+# 开投、暂停、批量素材组和 unknown 对账
+node vevor-ads/scripts/applovin.mjs activate --draft 301 --note '投手核对预算素材后批准开投' --yes
+node vevor-ads/scripts/applovin.mjs pause --draft 301 --note '投手因零单止损暂停该系列' --yes
+node vevor-ads/scripts/applovin.mjs bulk-preview --account 1 --pause-ids '8001,8002'
+node vevor-ads/scripts/applovin.mjs unknown
+```
+
+- AXON 没有 adset，也不沿用 Meta 的 CBO/ABO 命令；`--account` 优先取 `accounts` 返回的本地 id。
+- 顺序为 `launch-status → templates/materials → prepare → draft/preview → approve → publish → job`。开投永远是独立预览和独立作业，不能把“已建 PAUSED 树”写成“已开投”。
+- dry-run/live 只由服务端开关决定。写命令的 `--yes` 不替代 admin、能力位、额度或写闸门；403/404 均不得换路径绕过。
+- 已发出但结果未知的请求只能读回并 `reconcile`，不得重新 publish；AXON 建出的对象没有 DELETE 收尾。
+- 报表保留自报口径、ROAS 窗口和 `is_final`，不与 Meta 或数仓订单归因混用。
+
+完整参数、plan.json 示例、同步、批量提交和对账流程见 [references/applovin.md](references/applovin.md)。
