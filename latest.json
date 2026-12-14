@@ -1,7 +1,7 @@
 {
-  "version": "1.0.3",
-  "publishedAt": "2026-12-08T23:37:14+0800",
-  "notes": "401 自动触发扫码登录：调用 skill 时会话过期自动弹出浏览器扫码",
-  "download": "https://github.com/cnshenyi/vevor-agent-skills/releases/download/v1.0.3/vevor-agent-skills-1.0.3.tar.gz",
-  "sha256": "135af2730c53fb39d29309080feaccb7183f5e85ba75ba67a87140f52c45471c"
+  "version": "1.1.0",
+  "publishedAt": "2026-12-14T15:32:14+0800",
+  "notes": "vevor-ads 新增 AppLovin/AXON 账户、结构、报表、同步、建单发布、开投暂停、批量素材组和 unknown 对账",
+  "download": "https://github.com/cnshenyi/vevor-agent-skills/releases/download/v1.1.0/vevor-agent-skills-1.1.0.tar.gz",
+  "sha256": "f39d50c33c6bf2126b876230f06ec5931d7b18431c1d03218be19dafd4d503e2"
 }
