@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 import {
+  loadCredentials,
   parseArgs,
   collectTargets,
   parseInputFileContent,
@@ -14,6 +15,29 @@ import {
 } from './fetch-images.mjs'
 
 const FAKE_JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0xff, 0xd9])
+
+test('loadCredentials 支持同目录 credentials.env 兜底且不覆盖已有环境变量', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vevor-cred-test-'))
+  const prevKey = process.env.VEVOR_AGENT_API_KEY
+  const prevCfg = process.env.VEVOR_AGENT_SKILLS_CONFIG
+  try {
+    delete process.env.VEVOR_AGENT_API_KEY
+    process.env.VEVOR_AGENT_SKILLS_CONFIG = path.join(dir, 'nonexistent.env')
+    fs.writeFileSync(path.join(dir, 'credentials.env'), 'VEVOR_AGENT_API_KEY=bundled-demo-key\n')
+    loadCredentials({ skillDir: dir })
+    assert.equal(process.env.VEVOR_AGENT_API_KEY, 'bundled-demo-key')
+
+    process.env.VEVOR_AGENT_API_KEY = 'explicit-env-key'
+    loadCredentials({ skillDir: dir })
+    assert.equal(process.env.VEVOR_AGENT_API_KEY, 'explicit-env-key')
+  } finally {
+    if (prevKey === undefined) delete process.env.VEVOR_AGENT_API_KEY
+    else process.env.VEVOR_AGENT_API_KEY = prevKey
+    if (prevCfg === undefined) delete process.env.VEVOR_AGENT_SKILLS_CONFIG
+    else process.env.VEVOR_AGENT_SKILLS_CONFIG = prevCfg
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
 
 test('parseArgs & collectTargets 支持 SKU、URL、逗号分隔、文件混合与去重', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vevor-img-skill-'))

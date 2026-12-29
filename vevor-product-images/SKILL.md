@@ -15,9 +15,10 @@ description: 获取 VEVOR 商品的 12 张主图（原图 1600px / 大图 1000px
 
 ## 认证前提（只读）
 
-- 需要 `VEVOR_AGENT_API_KEY`（只读智能体 key），通过以下任一方式提供：
+- 需要 `VEVOR_AGENT_API_KEY`（只读智能体 key），脚本按以下优先级自动读取：
   1. 环境变量：`export VEVOR_AGENT_API_KEY='<key>'`（可选 `VEVOR_STUDIO_URL`，默认 `https://vevor.nextai.pub`）
-  2. 凭据文件：`${XDG_CONFIG_HOME:-~/.config}/vevor-agent-skills/credentials.env`（可用 `VEVOR_AGENT_SKILLS_CONFIG` 指定路径）
+  2. 用户凭据文件：`${XDG_CONFIG_HOME:-~/.config}/vevor-agent-skills/credentials.env`（可用 `VEVOR_AGENT_SKILLS_CONFIG` 指定路径）
+  3. 随内部安装包预置的同目录 `vevor-product-images/credentials.env`（开箱即用，无需手动配置）
 - 仅调用只读动作，不需要管理员 JWT，不执行任何写操作。
 
 ## 常用命令

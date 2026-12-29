@@ -16,7 +16,7 @@ mkdir -p "$DIST"
 
 # 打包（只打正式文件，排除临时）
 tar -czf "$DIST/$TARBALL" \
-  --exclude='.DS_Store' --exclude='*.bak-*' --exclude='dist' --exclude='.git' --exclude='.gitignore' \
+  --exclude='.DS_Store' --exclude='*.bak-*' --exclude='dist' --exclude='.git' --exclude='.gitignore' --exclude='credentials.env' \
   -C "$ROOT" \
   README.md CHANGELOG.md version.json install.sh release.sh \
   shared vevor-ads vevor-marketing-image vevor-obs vevor-sem vevor-product-scraper vevor-product-images

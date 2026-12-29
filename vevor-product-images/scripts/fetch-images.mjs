@@ -10,15 +10,14 @@ import fs from 'node:fs'
 import fsp from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const DEFAULT_BASE = 'https://vevor.nextai.pub'
 const CREDENTIAL_KEYS = ['VEVOR_AGENT_API_KEY', 'VEVOR_STUDIO_ADMIN_JWT', 'VEVOR_STUDIO_URL']
 const DOWNLOAD_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-export function loadCredentials() {
-  const file = process.env.VEVOR_AGENT_SKILLS_CONFIG
-    || path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'vevor-agent-skills', 'credentials.env')
+function loadCredentialsFile(file) {
   let text
   try {
     text = fs.readFileSync(file, 'utf8')
@@ -33,6 +32,15 @@ export function loadCredentials() {
     process.env[match[1]] = ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'")))
       ? value.slice(1, -1)
       : value
+  }
+}
+
+export function loadCredentials({ skillDir = SKILL_DIR } = {}) {
+  const userConfig = process.env.VEVOR_AGENT_SKILLS_CONFIG
+    || path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'vevor-agent-skills', 'credentials.env')
+  const bundledConfig = path.join(skillDir, 'credentials.env')
+  for (const file of [userConfig, bundledConfig]) {
+    loadCredentialsFile(file)
   }
 }
 
