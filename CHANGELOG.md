@@ -1,4 +1,9 @@
 
+## 1.2.0（2026-12-29）
+
+- 新增 `vevor-product-images` Skill：支持按内部 SKU 编码、VEVOR 官网 PDP 链接或批量 `.txt`/`.csv` 文件，一次获取商品的 12 张主图（1600×1600 `original_img` 原图 / 1000×1000 `goods_img_big` 大图 + `alt` + `slot`）与 PC 端 A+ 详情图（过滤站级横幅与 `-m` 移动端重复图），并支持 `--download` 按 SKU 分 `main/` 与 `detail/` 目录下载归档及可选移动端图/主图视频。
+- 脚本零第三方依赖（Node 20+），除随 `vevor-agent-skills` 安装外，也支持把 `vevor-product-images/` 单目录独立拷贝给其他智能体使用。
+
 ## 1.1.1（2026-12-14）
 
 - AppLovin 同步、批准、发布、开投暂停、批量提交和对账由“仅 admin”调整为“目标 AXON 账户 owner/supervisor 或 admin”。

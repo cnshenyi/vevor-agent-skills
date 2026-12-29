@@ -1,12 +1,13 @@
 # VEVOR Agent Skills
 
-五个可直接安装的 Agent Skill，复用 vevor-studio 的统一动作层，不需要同事另写 API、Graph、爬虫或数据库代码。
+六个可直接安装的 Agent Skill，复用 vevor-studio 的统一动作层，不需要同事另写 API、Graph、爬虫或数据库代码。
 
 - `vevor-ads`：Meta + AppLovin/AXON 投手完整工作台（钉钉扫码会话）：Meta batch-v2 发布、预算、暂停恢复、订单归因和素材链；AXON 账户/结构/素材/报表、同步、建单发布、独立开投暂停、批量素材组和 unknown 对账。
 - `vevor-marketing-image`：营销图3.0 草稿、提交、版式、折扣码、批次状态与 zip 下载。
 - `vevor-obs`：PDP、库存、折扣码、专题、订单、运费、OBS API/SOA。
 - `vevor-sem`：爆品、销售、流量、社交广告、sem_dw/QuickBI/Semrush 情报。
 - `vevor-product-scraper`：官网链接或 SKU 一键获取标题、变体、价格、主图、卖点、库存和分类。
+- `vevor-product-images`：按 SKU 编码或官网 PDP 链接（单条/批量）获取 12 张主图（1600px 原图/1000px 大图）与 A+ 详情图，支持按 SKU 分 `main/` 与 `detail/` 目录下载；零第三方依赖，也支持单目录独立分发给其他智能体。
 
 ## 安装
 
@@ -17,7 +18,7 @@ cd vevor-agent-skills
 ./install.sh
 ```
 
-默认安装到 `~/.agents/skills`，会替换这五个 Skill 和 shared 的旧版本，不影响其他 Skill。也可指定其他目录：
+默认安装到 `~/.agents/skills`，会替换这六个 Skill 和 shared 的旧版本，不影响其他 Skill。也可指定其他目录：
 
 ```bash
 ./install.sh /path/to/skills
@@ -59,6 +60,10 @@ node shared/run.mjs list sem
 # 官网商品抓取：标题、变体、价格、主图、卖点、库存、分类
 node vevor-product-scraper/scripts/scrape.mjs --url 'https://www.vevor.com/...-p_010553713955'
 node vevor-product-scraper/scripts/scrape.mjs --sku 'WSDDSYJGJJCXI0U1ZV1' --site US
+
+# 商品 12 张主图 + A+ 详情图获取与批量下载（也支持单目录独立分发）
+node vevor-product-images/scripts/fetch-images.mjs --sku 'DDYJGJYYZTSJVWXGI001V1' --site US
+node vevor-product-images/scripts/fetch-images.mjs --sku 'DDYJGJYYZTSJVWXGI001V1,TBXGZ2CMSYGBWFU0TV0' --site US --download ./product-images
 
 # 账户查询
 node shared/run.mjs run ads.account_lookup '{"name":"GIMC-Vevor-US-03"}'

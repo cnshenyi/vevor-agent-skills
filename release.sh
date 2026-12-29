@@ -19,7 +19,7 @@ tar -czf "$DIST/$TARBALL" \
   --exclude='.DS_Store' --exclude='*.bak-*' --exclude='dist' --exclude='.git' --exclude='.gitignore' \
   -C "$ROOT" \
   README.md CHANGELOG.md version.json install.sh release.sh \
-  shared vevor-ads vevor-marketing-image vevor-obs vevor-sem vevor-product-scraper
+  shared vevor-ads vevor-marketing-image vevor-obs vevor-sem vevor-product-scraper vevor-product-images
 
 SHA256="$(shasum -a 256 "$DIST/$TARBALL" | awk '{print $1}')"
 

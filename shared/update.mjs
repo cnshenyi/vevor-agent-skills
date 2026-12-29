@@ -15,7 +15,7 @@ const RAW = `https://raw.githubusercontent.com/${REPO}/main`
 const MIRROR = 'https://vevor.nextai.pub/skills'
 // 安装根目录 = shared/ 的上一级（skills 包根，含 version.json）
 const INSTALL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const SKILL_DIRS = ['shared', 'vevor-ads', 'vevor-marketing-image', 'vevor-obs', 'vevor-sem', 'vevor-product-scraper']
+const SKILL_DIRS = ['shared', 'vevor-ads', 'vevor-marketing-image', 'vevor-obs', 'vevor-sem', 'vevor-product-scraper', 'vevor-product-images']
 
 function localVersion() {
   try {

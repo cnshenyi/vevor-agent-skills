@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 TARGET="${1:-$HOME/.agents/skills}"
 mkdir -p "$TARGET"
-for name in shared vevor-ads vevor-marketing-image vevor-obs vevor-sem vevor-product-scraper; do
+for name in shared vevor-ads vevor-marketing-image vevor-obs vevor-sem vevor-product-scraper vevor-product-images; do
   rm -rf "${TARGET:?}/$name"
   cp -R "$ROOT/$name" "$TARGET/$name"
 done
